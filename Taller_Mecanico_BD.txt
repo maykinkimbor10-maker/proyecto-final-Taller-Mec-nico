@@ -1,0 +1,118 @@
+-- Crear base de datos
+CREATE DATABASE Taller_Mecanico;
+USE Taller_Mecanico;
+
+-- Tabla para login en inicio de sesion
+CREATE TABLE IF NOT EXISTS Usuarios (
+    usuario_id INT AUTO_INCREMENT PRIMARY KEY,
+    correo VARCHAR(100) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(100) NOT NULL,
+    password_hash VARCHAR(64) NOT NULL
+);
+
+-- Tabla de clientes
+CREATE TABLE Clientes (
+    cliente_id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(20),
+    correo VARCHAR(100),
+    direccion VARCHAR(150)
+);
+
+-- Tabla de empleados
+CREATE TABLE Empleados (
+    empleado_id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    puesto VARCHAR(50),
+    telefono VARCHAR(20),
+    correo VARCHAR(100)
+);
+
+-- Tabla de vehículos
+CREATE TABLE Vehiculos (
+    vehiculo_id INT AUTO_INCREMENT PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    marca VARCHAR(50),
+    modelo VARCHAR(50),
+    anio YEAR,
+    numero_serie VARCHAR(50),
+    matricula VARCHAR(20),
+    FOREIGN KEY (cliente_id) REFERENCES Clientes(cliente_id)
+);
+
+-- Tabla de servicios
+CREATE TABLE Servicios (
+    servicio_id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_servicio VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    costo DECIMAL(10,2) NOT NULL
+);
+
+-- Tabla de partes o repuestos
+CREATE TABLE Partes (
+    parte_id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_parte VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    precio DECIMAL(10,2) NOT NULL
+);
+
+-- Tabla de proveedores
+CREATE TABLE Proveedores (
+    proveedor_id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(20),
+    correo VARCHAR(100),
+    direccion VARCHAR(150)
+);
+
+-- Tabla de inventario
+CREATE TABLE Inventario (
+    inventario_id INT AUTO_INCREMENT PRIMARY KEY,
+    parte_id INT NOT NULL,
+    proveedor_id INT,
+    cantidad INT DEFAULT 0,
+    FOREIGN KEY (parte_id) REFERENCES Partes(parte_id),
+    FOREIGN KEY (proveedor_id) REFERENCES Proveedores(proveedor_id)
+);
+
+-- Tabla de órdenes de servicio
+CREATE TABLE Ordenes (
+    orden_id INT AUTO_INCREMENT PRIMARY KEY,
+    vehiculo_id INT NOT NULL,
+    empleado_id INT NOT NULL,
+    fecha_orden DATE NOT NULL,
+    estado ENUM('Pendiente','En proceso','Finalizada') DEFAULT 'Pendiente',
+    total DECIMAL(10,2) DEFAULT 0,
+    FOREIGN KEY (vehiculo_id) REFERENCES Vehiculos(vehiculo_id),
+    FOREIGN KEY (empleado_id) REFERENCES Empleados(empleado_id)
+);
+
+-- Relación entre orden y servicios
+CREATE TABLE Orden_Servicio (
+    orden_id INT,
+    servicio_id INT,
+    PRIMARY KEY (orden_id, servicio_id),
+    FOREIGN KEY (orden_id) REFERENCES Ordenes(orden_id),
+    FOREIGN KEY (servicio_id) REFERENCES Servicios(servicio_id)
+);
+
+-- Relación entre orden y partes usadas
+CREATE TABLE Orden_Parte (
+    orden_id INT,
+    parte_id INT,
+    cantidad INT DEFAULT 1,
+    PRIMARY KEY (orden_id, parte_id),
+    FOREIGN KEY (orden_id) REFERENCES Ordenes(orden_id),
+    FOREIGN KEY (parte_id) REFERENCES Partes(parte_id)
+);
+
+-- Tabla de facturas
+CREATE TABLE Facturas (
+    factura_id INT AUTO_INCREMENT PRIMARY KEY,
+    orden_id INT NOT NULL,
+    fecha_factura DATE NOT NULL,
+    metodo_pago ENUM('Efectivo','Transferencia','Tarjeta','Crédito'),
+    total DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (orden_id) REFERENCES Ordenes(orden_id)
+);
